@@ -40,6 +40,11 @@ OpenAI API
 
 #### DEMO
 <img width="512" height="792" alt="메인페이지" src="https://github.com/user-attachments/assets/c3c4eedf-3383-4daa-b498-d63378cb5f3f" />
+
+
+메인페이지 index.html
+
+
 <img width="512" height="792" alt="로그인" src="https://github.com/user-attachments/assets/7ba3f01e-4230-429c-9bef-183cb788f10f" />
 
 
