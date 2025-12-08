@@ -48,5 +48,6 @@ OpenAI API
 <img width="512" height="792" alt="로그인" src="https://github.com/user-attachments/assets/7ba3f01e-4230-429c-9bef-183cb788f10f" />
 
 
+<img width="1916" height="915" alt="로그인화면" src="https://github.com/user-attachments/assets/07848460-4ff8-486f-b662-cad886108862" />
 
 
