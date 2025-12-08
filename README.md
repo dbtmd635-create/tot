@@ -35,6 +35,7 @@ Ubuntu Server ",서버 환경 구축
 OpenAI API
 
 ### Database
+<img width="1072" height="925" alt="데이터베이스" src="https://github.com/user-attachments/assets/d36e5209-eeee-4bf5-9e8c-2604c7482ea6" />
 
 
 
