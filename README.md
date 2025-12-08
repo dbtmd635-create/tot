@@ -37,13 +37,13 @@ OpenAI API
 ### Database
 <img width="1072" height="625" alt="데이터베이스" src="https://github.com/user-attachments/assets/d36e5209-eeee-4bf5-9e8c-2604c7482ea6" />
 
-
+1. 메인 페이지 및 탐색 (index.html)
 #### DEMO
 <img width="512" height="792" alt="메인페이지" src="https://github.com/user-attachments/assets/c3c4eedf-3383-4daa-b498-d63378cb5f3f" />
 
 
-메인페이지 index.html
 
+전체 서비스의 첫 화면입니다. AI 챗봇 버튼을 포함하여 주요 메뉴로의 쉬운 접근성을 제공합니다.
 
 <img width="512" height="792" alt="로그인" src="https://github.com/user-attachments/assets/7ba3f01e-4230-429c-9bef-183cb788f10f" />
 
