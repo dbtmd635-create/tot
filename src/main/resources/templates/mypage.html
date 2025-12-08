@@ -135,8 +135,7 @@
     addMsg(t, 'user'); i.value='';
     try {
       // ★ 본인 API 키 입력 필요
-      const KEY = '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';
-      let res = await fetch('https://api.openai.com/v1/chat/completions', { method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${KEY}`}, body:JSON.stringify({model:'gpt-3.5-turbo', messages:[{role:"user",content:t}]}) });
+      const KEY = ''; // [OpenAI API Key] 보안을 위해 키 값을 제거하고 명칭만 남김      let res = await fetch('https://api.openai.com/v1/chat/completions', { method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${KEY}`}, body:JSON.stringify({model:'gpt-3.5-turbo', messages:[{role:"user",content:t}]}) });
       let d = await res.json(); addMsg(d.choices[0].message.content, 'bot');
     } catch(e) { addMsg('오류가 발생했습니다.', 'bot'); }
   }

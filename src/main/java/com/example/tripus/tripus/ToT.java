@@ -6,10 +6,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
-public class TripUsApplication {
+public class ToT {
 
     public static void main(String[] args) {
-        SpringApplication.run(TripUsApplication.class, args);
+        SpringApplication.run(ToT.class, args);
     }
 
     // 날씨 API 등 외부 요청을 위한 도구 등록
