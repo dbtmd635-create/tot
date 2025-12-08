@@ -1,4 +1,4 @@
-<img width="1917" height="748" alt="2단계 도착" src="https://github.com/user-attachments/assets/6b378ef1-bf7e-4df6-9c6c-89dea59ea423" /># ToT
+
 
 <img width="152" height="90" alt="로고" src="https://github.com/user-attachments/assets/e1fb407b-2e5f-4c82-95a2-7e861f5c609b" />
 
