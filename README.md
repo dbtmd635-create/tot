@@ -25,3 +25,4 @@ Database,MySQL ,"관계형 DB 사용, Workbench 관리 도구 활용, 데이터 
 Ubuntu Server ",서버 환경 구축 
 
 
+
