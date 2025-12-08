@@ -1,0 +1,232 @@
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>게시글 보기</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body { font-family: sans-serif; background: #f4f7f6; margin: 0; }
+    header { background: #fff; padding: 15px 30px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+
+    /* ★★★ 추가된 내비게이션 바 스타일 ★★★ */
+    nav { background: #007bff; padding: 10px 0; }
+    nav ul { list-style: none; padding: 0; margin: 0 auto; display: flex; justify-content: center; max-width: 1000px; }
+    nav ul li a { color: white; text-decoration: none; padding: 10px 20px; display: block; transition: background 0.3s; font-weight: bold; }
+    nav ul li a:hover { background: #0056b3; }
+    /* ★★★ 내비게이션 바 스타일 끝 ★★★ */
+
+    .container { max-width: 800px; margin: 40px auto; background: white; padding: 30px; border-radius: 10px; }
+    .title-area { border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+    .content { min-height: 200px; white-space: pre-wrap; line-height: 1.6; }
+    .btn-group { margin-top: 20px; text-align: right; border-top: 1px solid #eee; padding-top: 15px; }
+    .btn-group a { text-decoration: none; padding: 8px 15px; border-radius: 5px; font-size: 14px; color: white; margin-left: 5px; }
+    .btn-edit { background: #ffc107; color: #333 !important; }
+    .btn-del { background: #dc3545; }
+    .btn-list { background: #6c757d; }
+    .comment-box { margin-top: 40px; background: #f9f9f9; padding: 20px; border-radius: 10px; }
+    .comment-item { border-bottom: 1px solid #ddd; padding: 10px 0; }
+
+    /* ★★★ 수정 폼 전용 스타일 ★★★ */
+    .edit-h2 { border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 20px; color: #333; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; color: #555; }
+    input[type="text"], textarea, select {
+      width: calc(100% - 22px);
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    textarea { resize: vertical; min-height: 300px; }
+    .btn-submit { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; margin-left: 10px; }
+    .btn-cancel-style { background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+
+    /* ★★★ 좋아요 버튼 스타일 추가 ★★★ */
+    .like-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+    .like-btn {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      color: #dc3545; /* 하트 색상 */
+      font-size: 18px;
+      font-weight: bold;
+      padding: 10px 20px;
+      border: 2px solid #eee;
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+    .like-btn:hover {
+      background: #ffe6e6;
+    }
+    .like-btn i {
+      margin-right: 5px;
+      color: #dc3545;
+    }
+    .liked i {
+      color: #dc3545; /* 꽉 찬 하트 색상 */
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <ul>
+    <li><a href="/">홈</a></li>
+    <li><a href="/plans">일정 만들기</a></li>
+    <li><a href="/Trip">지역별 여행지</a></li>
+    <li><a href="/weather">여행지 날씨</a></li>
+    <li><a href="/map">여행 지도</a></li>
+    <li><a href="#" id="ai-chat-btn">AI 챗봇</a></li>
+    <li><a href="/board/list">커뮤니티</a></li>
+  </ul>
+</nav>
+<header>
+  <a href="/" style="font-size:24px; font-weight:bold; color:#007bff; text-decoration:none;">ToT</a>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <th:block th:if="${session.loginUser == null}"><a href="/login">로그인</a></th:block>
+    <th:block th:unless="${session.loginUser == null}">
+      <span style="font-weight:bold; color:#007bff;">✈️ <span th:text="${session.loginUser.nickname}"></span>님</span>
+    </th:block>
+  </div>
+</header>
+
+<div class="container" id="view-area">
+  <div class="title-area">
+    <span style="color:#007bff; font-weight:bold;" th:text="'[' + ${board.category} + ']'"></span>
+    <h2 th:text="${board.title}" style="margin: 5px 0;"></h2>
+    <div style="color:#666; font-size:14px;">
+      작성자: <span th:text="${board.writer}"></span> |
+      날짜: <span th:text="${#temporals.format(board.createdDate, 'yyyy-MM-dd HH:mm')}"></span> |
+      조회: <span th:text="${board.viewCount}"></span>
+    </div>
+  </div>
+
+  <div class="content" th:text="${board.content}"></div>
+
+  <div class="like-area">
+    <a th:href="@{/board/like/{id}(id=${board.id})}" class="like-btn"
+       th:classappend="${session.loginUser != null and board.likedMembers.contains(session.loginUser)} ? 'liked'">
+
+      <i class="fa-solid"
+         th:classappend="${session.loginUser != null and board.likedMembers.contains(session.loginUser)} ? 'fa-heart' : 'fa-regular fa-heart'"></i>
+
+      <span th:text="${board.likes}">0</span>
+    </a>
+  </div>
+  <div class="btn-group" id="view-btn-group">
+    <a href="/board/list" class="btn-list">목록</a>
+    <th:block th:if="${session.loginUser != null and session.loginUser.nickname == board.writer}">
+      <a href="#" class="btn-edit" id="toggle-edit-btn">수정</a>
+      <a th:href="@{/board/delete/{id}(id=${board.id})}" class="btn-del" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
+    </th:block>
+  </div>
+
+  <div class="comment-box" id="comment-box">
+    <h4>댓글 <span th:text="${board.comments.size()}">0</span></h4>
+    <div th:each="c : ${board.comments}" class="comment-item">
+      <strong th:text="${c.writer}"></strong>
+      <span style="font-size:12px; color:#888; margin-left:10px;" th:text="${#temporals.format(c.createdDate, 'MM-dd HH:mm')}"></span>
+      <div th:text="${c.content}"></div>
+    </div>
+    <form th:action="@{/board/comment/{id}(id=${board.id})}" method="post" style="margin-top:15px; display:flex;">
+      <input type="text" name="commentContent" placeholder="댓글 작성..." style="flex:1; padding:10px; border:1px solid #ddd;" required>
+      <button type="submit" style="padding:10px 20px; background:#333; color:white; border:none; cursor:pointer;">등록</button>
+    </form>
+  </div>
+</div>
+
+<div id="edit-form-area" class="container" style="display:none; margin-top: 40px;">
+  <h2 class="edit-h2">게시글 수정</h2>
+
+  <form th:action="@{/board/update/{id}(id=${board.id})}" method="post">
+
+    <input type="hidden" name="id" th:value="${board.id}">
+
+    <div class="form-group">
+      <label for="edit-category">카테고리</label>
+      <select id="edit-category" name="category" required>
+        <option value="자유게시판" th:selected="${board.category == '자유게시판'}">자유게시판</option>
+        <option value="여행후기" th:selected="${board.category == '여행후기'}">여행후기</option>
+        <option value="질문" th:selected="${board.category == '질문'}">질문</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="edit-title">제목</label>
+      <input type="text" id="edit-title" name="title" th:value="${board.title}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="edit-content">내용</label>
+      <textarea id="edit-content" name="content" required th:text="${board.content}"></textarea>
+    </div>
+
+    <div class="btn-group" style="border-top: none; padding-top: 0; margin-top: 30px;">
+      <button type="button" class="btn-cancel-style" id="cancel-edit-btn">취소</button>
+      <button type="submit" class="btn-submit">수정 완료</button>
+    </div>
+  </form>
+</div>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  document.addEventListener('DOMContentLoaded', function() {
+    const viewArea = document.getElementById('view-area');
+    const commentBox = document.getElementById('comment-box');
+    const editFormArea = document.getElementById('edit-form-area');
+    const toggleEditBtn = document.getElementById('toggle-edit-btn');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+
+    // 수정 폼 필드 가져오기 (JS가 데이터 바인딩을 다시 할 필요 없도록 Thymeleaf에 의해 채워짐)
+    const titleInput = document.getElementById('edit-title');
+    const contentTextarea = document.getElementById('edit-content');
+    const categorySelect = document.getElementById('edit-category');
+
+    // Thymeleaf 변수를 JavaScript로 가져와서 초기값을 백업
+    const originalTitle = [[${board.title}]];
+    const originalContent = [[${board.content}]];
+    const originalCategory = [[${board.category}]];
+
+    // 수정 버튼 클릭 시
+    if (toggleEditBtn) {
+      toggleEditBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+
+        // 1. 기존 상세 보기 영역 및 댓글 숨기기
+        viewArea.style.display = 'none';
+        commentBox.style.display = 'none';
+
+        // 2. 수정 폼 영역 보여주기
+        editFormArea.style.display = 'block';
+
+        // 3. 필드 값 초기화 (혹시 모를 변경사항 방지)
+        titleInput.value = originalTitle;
+        contentTextarea.value = originalContent;
+        categorySelect.value = originalCategory;
+      });
+    }
+
+    // 취소 버튼 클릭 시
+    if (cancelEditBtn) {
+      cancelEditBtn.addEventListener('click', function() {
+        // 1. 수정 폼 영역 숨기기
+        editFormArea.style.display = 'none';
+
+        // 2. 기존 상세 보기 영역 및 댓글 다시 보여주기
+        viewArea.style.display = 'block';
+        commentBox.style.display = 'block';
+      });
+    }
+  });
+  /*]]>*/
+</script>
+
+</body>
+</html>

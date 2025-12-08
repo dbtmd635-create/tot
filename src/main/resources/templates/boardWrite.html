@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>게시글 작성</title>
+    <style>
+        body, h1, h2, p, ul, li, header, section, main, nav { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: #f4f7f6; color: #333; line-height: 1.6; }
+        a { color: #3366cc; text-decoration: none; }
+
+        header { background-color: #ffffff; padding: 15px 30px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        header .logo { font-size: 26px; font-weight: bold; color: #007bff; }
+        header nav ul { list-style: none; display: flex; gap: 25px; }
+        header nav a { text-decoration: none; color: #555; font-weight: 500; }
+
+        main { padding: 40px 30px; max-width: 1200px; margin: 0 auto; }
+        .container { display: flex; gap: 20px; }
+        .sidebar { width: 250px; background-color: #ffffff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); height: fit-content; }
+        .sidebar button { background-color: #007bff; color: white; border: none; padding: 10px 16px; font-size: 14px; cursor: pointer; border-radius: 5px; width: 100%; margin-top: 10px; }
+
+        .main-content { flex: 1; background-color: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        h1 { font-size: 28px; color: #007bff; text-align: center; margin-bottom: 20px; }
+        form label { font-weight: bold; display: block; margin-top: 15px; }
+        form input[type="text"], form textarea, form select { width: 100%; padding: 10px; margin-top: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+        form input[type="submit"] { background-color: #007bff; color: white; border: none; padding: 10px 20px; font-size: 15px; border-radius: 5px; cursor: pointer; transition: 0.3s; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="/" class="logo">ToT</a>
+    <nav>
+        <ul>
+            <li><a href="/">홈</a></li>
+            <li><a href="/plans">일정 만들기</a></li>
+            <li><a href="/Trip">지역별 여행지</a></li>
+            <li><a href="/weather">여행지 날씨</a></li>
+            <li><a href="/map">여행 지도</a></li>
+            <li><a href="#" id="ai-chat-btn">AI 챗봇</a></li>
+            <li><a href="/board/list">커뮤니티</a></li>
+        </ul>
+    </nav>
+    <div class="auth">
+        <th:block th:if="${session.loginUser == null}">
+            <a href="/login" style="padding: 8px 12px; border: 1px solid #007bff; border-radius: 5px; color: #007bff; font-weight: bold;">로그인</a>
+        </th:block>
+        <th:block th:unless="${session.loginUser == null}">
+            <span style="font-weight: bold; color: #007bff; margin-right: 10px;">✈️ <span th:text="${session.loginUser.nickname}"></span>님</span>
+            <a href="/mypage" style="margin-right: 10px; font-weight: bold;">마이페이지</a>
+            <a href="/logout" style="padding: 8px 12px; background-color: #6c757d; color: white; border-radius: 5px; border: none;">로그아웃</a>
+        </th:block>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="sidebar">
+            <h3>카페정보</h3>
+            <a href="/board/write"><button>카페 글쓰기</button></a>
+            <div style="margin-top:20px;">
+                <a href="/board/list" style="color: #555;">&lt; 목록으로 돌아가기</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <h1>게시글 작성</h1>
+            <form method="post" action="/board/save">
+                <label>제목</label>
+                <input type="text" name="title" required placeholder="제목을 입력하세요">
+
+                <label>내용</label>
+                <textarea name="content" rows="15" required placeholder="내용을 입력하세요"></textarea>
+
+                <label>카테고리</label>
+                <select name="category" required>
+                    <option value="자유">자유</option>
+                    <option value="질문">질문</option>
+                    <option value="후기">후기</option>
+                </select>
+
+                <input type="submit" value="등록">
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

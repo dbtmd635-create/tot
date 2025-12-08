@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>단계별 관광 추천 시스템</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    /* 스타일은 원본 그대로 유지 */
+    body, h1, h2, p, ul, li, header, section, main, nav { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+    body { background-color: #f4f7f6; color: #333; }
+    header { background-color: #ffffff; padding: 15px 30px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+    .logo { font-size: 24px; font-weight: bold; color: #007bff; text-decoration: none; cursor: pointer; }
+    header nav ul { list-style: none; display: flex; gap: 20px; }
+    header nav a { text-decoration: none; color: #555; font-weight: 500; }
+    header nav a:hover { color: #007bff; }
+    .auth { display: flex; align-items: center; gap: 15px; }
+    .btn-login { padding: 8px 15px; background-color: #007bff; color: white !important; border-radius: 5px; border: none; cursor: pointer; }
+    .btn-logout { padding: 8px 15px; background-color: #6c757d; color: white !important; border-radius: 5px; border: none; cursor: pointer; }
+    .user-welcome { color: #007bff; font-weight: bold; }
+    .container { background-color: #ffffff; padding: 0; border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); max-width: 800px; margin: 50px auto; overflow: hidden; } /* max-width를 800px로 늘림 */
+    .header-bar { background-color: #3498db; color: white; padding: 15px 20px; font-size: 1.1em; display: flex; align-items: center; justify-content: space-between; font-weight: bold; }
+    .header-bar button { background: none; border: none; color: white; font-size: 1em; cursor: pointer; padding: 5px 10px; margin: -5px -10px; transition: opacity 0.2s; }
+    .header-bar button:hover { opacity: 0.8; }
+    .step-page { padding-bottom: 20px; }
+    .step-content { padding: 20px; }
+    #startAreaList, #endAreaList { padding: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } /* 4열로 변경 */
+    .area-btn { width: 100%; text-align: center; padding: 15px 5px; border: 1px solid #ddd; border-radius: 8px; background-color: #fff; cursor: pointer; font-size: 1em; color: #333; transition: all 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .area-btn:hover { background-color: #f0f0f0; border-color: #c0c0c0; box-shadow: 0 3px 8px rgba(0,0,0,0.1); }
+    .theme-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; padding: 10px 0; }
+    .theme-item { width: 90px; padding: 15px 5px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; transition: all 0.2s; background-color: #ffffff; text-align: center; }
+    .theme-item:hover { border-color: #3498db; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); }
+    .theme-item.selected { background-color: #e8f3ff; border: 2px solid #3498db; font-weight: bold; }
+    .theme-item i { font-size: 2.5em; color: #2c3e50; display: block; margin-bottom: 8px; }
+    #resultContainer { min-height: 200px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; background-color: #ecf0f1; }
+    .item { border-bottom: 1px dashed #bdc3c7; padding: 10px 0; }
+    .route-info { background: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #2196f3; }
+    .route-text { font-size: 1.2em; font-weight: bold; color: #0d47a1; margin-bottom: 5px; }
+    .date-input-wrap { display: flex; gap: 20px; justify-content: center; align-items: flex-start; padding: 25px 0; flex-wrap: wrap; }
+    .date-group { display: flex; flex-direction: column; align-items: flex-start; min-width: 130px; }
+    .date-group.large-select { min-width: 150px; } /* 경유지 셀렉트박스 너비 확보 */
+    .date-input-wrap label { font-size: 1.1em; margin-bottom: 6px; font-weight: bold; color: #555; }
+    .date-input-wrap input[type="date"], .date-input-wrap select { font-size: 1em; padding: 8px 10px; border-radius: 5px; border: 1px solid #bbb; width: 100%; }
+    #dateConfirmButton { padding: 12px 40px; font-size: 1em; background: #3498db; color: #fff; border: none; border-radius: 7px; box-shadow: 0 2px 8px #bbb; cursor: pointer; margin-top: 10px; }
+    #dateConfirmButton:hover { background: #217dbb; }
+  </style>
+</head>
+<body>
+
+<input type="hidden" id="planId" th:value="${plan != null ? plan.id : ''}">
+
+<header>
+  <a href="/" class="logo">ToT</a>
+  <nav>
+    <ul>
+      <li><a href="/">홈</a></li>
+      <li><a href="/plans">일정 만들기</a></li>
+      <li><a href="/Trip">지역별 여행지</a></li>
+      <li><a href="/weather">여행지 날씨</a></li>
+      <li><a href="/map">여행 지도</a></li>
+      <li><a href="#" id="ai-chat-btn">AI 챗봇</a></li>
+      <li><a href="/board/list">커뮤니티</a></li>
+    </ul>
+  </nav>
+  <div class="auth">
+    <th:block th:if="${session.loginUser == null}">
+      <a href="/login" class="btn-login">로그인</a> <a href="/register">회원가입</a>
+    </th:block>
+    <th:block th:unless="${session.loginUser == null}">
+      <span class="user-welcome">✈️ <span th:text="${session.loginUser.nickname}"></span>님</span>
+      <a href="/mypage">마이페이지</a> <a href="/logout" class="btn-logout">로그아웃</a>
+    </th:block>
+  </div>
+</header>
+
+<div class="container">
+  <div id="step0" class="step-page">
+    <div class="header-bar">
+      <span th:text="${plan != null ? '0단계: 일정 수정 (다시 계획을 짜주세요)' : '0단계: 여행 날짜, 인원, 경유지를 선택하세요'}">0단계</span>
+    </div>
+    <div class="step-content">
+      <div class="date-input-wrap">
+        <div class="date-group">
+          <label for="travelStartDate">시작일</label>
+          <input type="date" id="travelStartDate" th:value="${plan != null ? plan.startDate : ''}" />
+        </div>
+        <div class="date-group">
+          <label for="travelEndDate">종료일</label>
+          <input type="date" id="travelEndDate" th:value="${plan != null ? plan.endDate : ''}" />
+        </div>
+        <div class="date-group">
+          <label for="numOfPeople">인원수</label>
+          <select id="numOfPeople">
+            <option value="">선택</option>
+            <option value="1">1명</option>
+            <option value="2">2명</option>
+            <option value="3">3명</option>
+            <option value="4">4명</option>
+            <option value="5">5명</option>
+            <option value="6">6명 이상</option>
+          </select>
+        </div>
+        <div class="date-group large-select">
+          <label for="viaArea">중간 경유지 (선택)</label>
+          <select id="viaArea">
+            <option value="">경유지 없음</option>
+          </select>
+        </div>
+      </div>
+      <div style="text-align:center;"><button id="dateConfirmButton">다음 단계 →</button></div>
+    </div>
+  </div>
+
+  <div id="step1" class="step-page" style="display:none;">
+    <div class="header-bar"><span>1단계: 출발지를 선택하세요</span></div>
+    <div id="startAreaList"></div>
+  </div>
+
+  <div id="step2" class="step-page" style="display:none;">
+    <div class="header-bar"><button onclick="changeStep(1)">← 뒤로</button><span>2단계: 도착지를 선택하세요</span><span></span></div>
+    <div id="endAreaList"></div>
+  </div>
+
+  <div id="step3" class="step-page" style="display:none;">
+    <div class="header-bar"><button onclick="changeStep(2)">← 뒤로</button><span id="step3Title">3단계: 테마 선택</span><span></span></div>
+    <div class="step-content"><div class="theme-grid" id="themeButtons"></div></div>
+  </div>
+
+  <div id="step4" class="step-page" style="display:none;">
+    <div class="header-bar"><button onclick="changeStep(3)">← 뒤로</button><span id="step4Title">4단계: 여행 결과</span><span></span></div>
+    <div class="step-content">
+      <div style="text-align: right; margin-bottom: 10px;">
+        <button id="savePlanBtn" style="display:none; padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+          <i class="fas fa-save"></i> <span th:text="${plan != null ? '수정 완료' : '일정 저장하기'}">일정 저장</span>
+        </button>
+      </div>
+      <div id="resultContainer">결과가 여기에 표시됩니다.</div>
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  // 기존 인원수 있으면 미리 선택해두기
+  const pVal = [[${plan != null ? plan.people : ''}]];
+  if(pVal) document.getElementById('numOfPeople').value = pVal.replace('명','').trim();
+
+  /* 🔑 키 명칭: TOUR_API_KEY (공공데이터포털 관광정보 API) */
+  /* 🚨 [필수 수정 사항] 여기에 본인의 API 키를 입력해 주세요. */
+  const TOUR_API_KEY = "";
+  const areaCodes = [{code:'1',name:'서울'},{code:'2',name:'인천'},{code:'3',name:'대전'},{code:'4',name:'대구'},{code:'5',name:'광주'},{code:'6',name:'부산'},{code:'7',name:'울산'},{code:'8',name:'세종'},{code:'31',name:'경기'},{code:'32',name:'강원'},{code:'33',name:'충북'},{code:'34',name:'충남'},{code:'35',name:'경북'},{code:'36',name:'경남'},{code:'37',name:'전북'},{code:'38',name:'전남'},{code:'39',name:'제주'}];
+  const themeCategories = [{code:'A0101',name:'자연·힐링',icon:'fa-mountain'},{code:'A0102',name:'역사·유적',icon:'fa-university'},{code:'A0201',name:'문화시설',icon:'fa-palette'},{code:'A0202',name:'공연·축제',icon:'fa-theater-masks'},{code:'A0203',name:'쇼핑',icon:'fa-shopping-bag'}];
+
+  let currentStep=0, travelStartDate='', travelEndDate='', numberOfPeople='', viaAreaName='', startAreaName='', endAreaCode='', endAreaName='', selectedThemeElement=null;
+  const steps={0:document.getElementById('step0'),1:document.getElementById('step1'),2:document.getElementById('step2'),3:document.getElementById('step3'),4:document.getElementById('step4')};
+
+  document.getElementById('dateConfirmButton').onclick = function() {
+    travelStartDate = document.getElementById('travelStartDate').value;
+    travelEndDate = document.getElementById('travelEndDate').value;
+    numberOfPeople = document.getElementById('numOfPeople').value;
+    // ★ 추가된 부분: 경유지 이름 가져오기
+    const viaAreaSelect = document.getElementById('viaArea');
+    viaAreaName = viaAreaSelect.options[viaAreaSelect.selectedIndex].text;
+    if(viaAreaName === '경유지 없음') viaAreaName = '';
+
+    if(!travelStartDate||!travelEndDate||!numberOfPeople) return alert('여행 날짜와 인원수를 모두 입력해주세요!');
+    changeStep(1);
+  };
+
+  function changeStep(n){ for(let k in steps) steps[k].style.display='none'; steps[n].style.display='block'; currentStep=n; }
+
+  // ★ 경유지 목록 초기화 함수 수정/추가
+  function initAreaList(){
+    let sList=document.getElementById('startAreaList'), eList=document.getElementById('endAreaList');
+    let vList=document.getElementById('viaArea');
+
+    areaCodes.forEach(a=>{
+      // 출발지/도착지 버튼
+      let b1=document.createElement('button'); b1.className='area-btn'; b1.textContent=a.name; b1.onclick=()=>{startAreaName=a.name; changeStep(2);}; sList.appendChild(b1);
+      let b2=document.createElement('button'); b2.className='area-btn'; b2.textContent=a.name; b2.onclick=()=>{endAreaCode=a.code; endAreaName=a.name; changeStep(3);}; eList.appendChild(b2);
+
+      // 경유지 옵션 추가 (이미 '경유지 없음' 옵션이 있으므로 추가함)
+      let opt = document.createElement('option');
+      opt.value = a.code;
+      opt.textContent = a.name;
+      vList.appendChild(opt);
+    });
+  }
+
+  function initThemeButtons(){
+    let tList=document.getElementById('themeButtons');
+    themeCategories.forEach(t=>{
+      let b=document.createElement('div'); b.className='theme-item'; b.dataset.code=t.code; b.dataset.name=t.name; b.innerHTML=`<i class="fas ${t.icon}"></i><span>${t.name}</span>`;
+      b.onclick=()=>{ if(selectedThemeElement)selectedThemeElement.classList.remove('selected'); b.classList.add('selected'); selectedThemeElement=b; changeStep(4); fetchTourismData(endAreaCode,t.code,t.name); };
+      tList.appendChild(b);
+    });
+  }
+
+  // ★ 관광 데이터 패치 함수 수정: 경유지 정보 반영
+  async function fetchTourismData(ac,tc,tn){
+    let rc=document.getElementById('resultContainer'); rc.innerHTML=`<div class='loading'><i class="fas fa-sync fa-spin"></i> 검색 중...</div>`;
+    let time = Math.floor(Math.random()*3)+2;
+    let routeText = `🚗 경로: ${startAreaName}`;
+
+    if (viaAreaName) {
+      routeText += ` ➝ ${viaAreaName} (경유)`;
+      time += 1; // 경유지 있으면 시간 좀 더 추가
+    }
+    routeText += ` ➝ ${endAreaName}`;
+
+    let info = `<div class="route-info"><div class="route-text">${routeText}</div><div style="color:#555;">예상 소요시간: 약 ${time}시간 30분 | 거리: 약 ${time*80}km</div></div>`;
+
+    // ★ 경유지 추천 내용 추가 (선택적)
+    let viaContent = '';
+    if (viaAreaName) {
+      // 경유지(viaAreaName)에 대한 관광지 목록을 별도로 추천하거나,
+      // 그냥 텍스트로 추천 메시지를 표시할 수 있습니다.
+      viaContent = `<h4 style="margin-top:15px; color:#1a73e8;">✨ ${viaAreaName} 경유지 추천!</h4><p>잠시 들러 힐링하기 좋은 ${viaAreaName}의 유명한 카페나 경치 좋은 휴게소를 이용해 보세요!</p>`;
+    }
+
+    try{
+      // 🚨 API 키 사용 시, 키를 입력했는지 확인하는 로직이 필요합니다.
+      const apiKey = TOUR_API_KEY.includes('';
+      if(KEY.includes('

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>마이페이지</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body { font-family: sans-serif; background: #f4f7f6; margin: 0; padding: 0; }
+
+    /* 네비게이션 스타일 */
+    header { background: #fff; padding: 15px 30px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 24px; font-weight: bold; color: #007bff; text-decoration: none; }
+    nav ul { list-style: none; display: flex; gap: 20px; margin: 0; padding: 0; }
+    nav a { text-decoration: none; color: #555; font-weight: 500; }
+    nav a:hover { color: #007bff; }
+
+    .auth { display: flex; gap: 10px; align-items: center; }
+    .user-welcome { font-weight: bold; color: #007bff; }
+    .btn-logout { padding: 5px 10px; background: #6c757d; color: white; border-radius: 4px; text-decoration: none; font-size: 14px; }
+
+    .mypage-container { max-width: 1000px; margin: 40px auto; display: flex; gap: 30px; padding: 0 20px; }
+    .profile-card { flex: 1; background: white; padding: 30px; border-radius: 10px; text-align: center; height: fit-content; }
+    .activity-section { flex: 2; background: white; padding: 30px; border-radius: 10px; }
+
+    .my-board-list { list-style: none; padding: 0; }
+    .my-board-item { padding: 15px 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+
+    .btn-group button { margin-left: 5px; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; color: white; font-size: 12px; }
+    .btn-view { background: #17a2b8; }
+    .btn-edit { background: #ffc107; color: black !important; }
+    .btn-del { background: #dc3545; }
+
+    /* 모달 스타일 (상세보기용) */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center; }
+    .modal-content { background: white; padding: 30px; border-radius: 10px; width: 500px; max-height: 80vh; overflow-y: auto; position: relative; }
+    .modal-close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; }
+    .modal-content .item { border-bottom: 1px dashed #ddd; padding: 10px 0; }
+
+    /* 챗봇 스타일 */
+    #ai-chat-window { display: none; position: fixed; bottom: 30px; right: 30px; width: 350px; height: 500px; background-color: white; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 9999; flex-direction: column; border: 1px solid #ddd; }
+    .chat-header { padding: 15px; background: #007bff; color: white; display: flex; justify-content: space-between; align-items: center; }
+    .chat-body { flex-grow: 1; padding: 15px; overflow-y: auto; background: #f9f9f9; }
+    .message { margin-bottom: 10px; padding: 10px; border-radius: 10px; max-width: 80%; font-size: 14px; }
+    .message.bot { background: #e9ecef; align-self: flex-start; }
+    .message.user { background: #007bff; color: white; align-self: flex-end; margin-left: auto; }
+    .chat-input-area { display: flex; padding: 10px; border-top: 1px solid #eee; background: white; }
+    .chat-input-area input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
+    .chat-input-area button { margin-left: 5px; padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 20px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/" class="logo">ToT</a>
+  <nav>
+    <ul>
+      <li><a href="/">홈</a></li>
+      <li><a href="/plans">일정 만들기</a></li>
+      <li><a href="/Trip">지역별 여행지</a></li>
+      <li><a href="/weather">여행지 날씨</a></li>
+      <li><a href="/map">여행 지도</a></li>
+      <li><a href="#" id="ai-chat-btn">AI 챗봇</a></li>
+      <li><a href="/board/list">커뮤니티</a></li>
+    </ul>
+  </nav>
+
+  <div class="auth">
+    <span class="user-welcome">✈️ <span th:text="${user.nickname}"></span>님</span>
+    <a href="/logout" class="btn-logout">로그아웃</a>
+  </div>
+</header>
+
+<div class="mypage-container">
+  <aside class="profile-card">
+    <h2><i class="fas fa-user-circle"></i></h2>
+    <h3 th:text="${user.name}">이름</h3>
+    <p th:text="${user.email}">이메일</p>
+  </aside>
+
+  <section class="activity-section">
+    <h3>📝 작성한 글</h3>
+    <ul class="my-board-list">
+      <li class="my-board-item" th:each="b : ${myBoards}">
+        <span th:text="${b.title}">제목</span>
+        <span th:text="${#temporals.format(b.createdDate, 'yyyy-MM-dd')}">날짜</span>
+      </li>
+    </ul>
+
+    <h3 style="margin-top: 40px; border-bottom: 2px solid #28a745;">✈️ 나의 여행 일정</h3>
+    <ul class="my-board-list">
+      <li class="my-board-item" th:each="plan : ${myPlans}">
+        <div>
+          <span class="board-title" th:text="'[경로] ' + ${plan.areaName}">서울 -> 부산</span>
+          <span style="font-size:13px; color:#777;">
+             테마: <span th:text="${plan.themeName}"></span> |
+             <span th:text="${plan.startDate} + ' ~ ' + ${plan.endDate}">날짜</span>
+          </span>
+        </div>
+        <div class="btn-group">
+          <button class="btn-view" th:onclick="showPlan([[${plan.content}]])">보기</button>
+
+          <button class="btn-edit" th:onclick="|location.href='/plans?id=${plan.id}'|">수정</button>
+
+          <button class="btn-del" th:onclick="deletePlan([[${plan.id}]])">삭제</button>
+        </div>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<div id="planModal" class="modal-overlay"><div class="modal-content"><span class="modal-close" onclick="closeModal('planModal')">&times;</span><div id="modalBody"></div></div></div>
+
+<div id="ai-chat-window">
+  <div class="chat-header"><span>🤖 ToT AI</span><button style="background:none;border:none;color:white;" onclick="toggleChat()">×</button></div>
+  <div class="chat-body" id="chatBody"><div class="message bot">안녕하세요! 여행 계획을 도와드릴까요?</div></div>
+  <div class="chat-input-area"><input type="text" id="chatInput" onkeypress="if(event.keyCode==13) sendMsg()"><button onclick="sendMsg()">전송</button></div>
+</div>
+
+<script>
+  // 보기 모달
+  function showPlan(c) { document.getElementById('modalBody').innerHTML = c; document.getElementById('planModal').style.display = 'flex'; }
+
+  // 삭제 요청
+  function deletePlan(id) { if(confirm('삭제하시겠습니까?')) { let fd=new FormData(); fd.append('id',id); fetch('/api/plan/delete',{method:'POST',body:fd}).then(r=>r.text()).then(t=>{if(t==='SUCCESS') location.reload();}); } }
+
+  // 모달 닫기
+  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+  /* 챗봇 스크립트 */
+  const chatBtn = document.getElementById('ai-chat-btn');
+  if(chatBtn) chatBtn.addEventListener('click', (e)=>{ e.preventDefault(); toggleChat(); });
+  function toggleChat() { let w = document.getElementById('ai-chat-window'); w.style.display = (w.style.display === 'flex') ? 'none' : 'flex'; }
+  async function sendMsg() {
+    let i = document.getElementById('chatInput'); let t = i.value.trim(); if(!t) return;
+    addMsg(t, 'user'); i.value='';
+    try {
+      // ★ 본인 API 키 입력 필요
+      const KEY = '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';
+      let res = await fetch('https://api.openai.com/v1/chat/completions', { method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${KEY}`}, body:JSON.stringify({model:'gpt-3.5-turbo', messages:[{role:"user",content:t}]}) });
+      let d = await res.json(); addMsg(d.choices[0].message.content, 'bot');
+    } catch(e) { addMsg('오류가 발생했습니다.', 'bot'); }
+  }
+  function addMsg(t, s) { let d=document.createElement('div'); d.className=`message ${s}`; d.innerHTML=t; document.getElementById('chatBody').appendChild(d); }
+</script>
+</body>
+</html>

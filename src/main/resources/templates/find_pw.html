@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>비밀번호 찾기 - ToT</title>
+  <style>
+    body, h1, p, input, button { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    body {
+      background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e');
+      background-size: cover; background-repeat: no-repeat; background-position: center; background-attachment: fixed; background-color: #f4f7f6;
+      display: flex; justify-content: center; align-items: center; height: 100vh;
+    }
+    .findPw-container { width: 400px; background-color: #ffffff; padding: 40px 30px; border-radius: 10px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); text-align: center; }
+
+    /* [중요] cursor: pointer 추가 */
+    .logo { font-size: 32px; font-weight: bold; color: #007bff; margin-bottom: 30px; cursor: pointer; }
+
+    .findPwForm { margin-bottom: 20px; text-align: left; }
+    .findPwForm label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+    .findPwForm input { width: 100%; padding: 12px 15px; border: 1px solid #e0e0e0; border-radius: 5px; font-size: 16px; }
+    .findPwButton { width: 100%; padding: 14px; background-color: #007bff; color: white; border: none; border-radius: 5px; font-size: 18px; font-weight: 600; cursor: pointer; transition: background-color 0.3s; }
+    .findPwButton:hover { background-color: #0056b3; }
+
+    .bottom-links { margin-top: 20px; font-size: 14px; }
+    .bottom-links a { text-decoration: none; color: #666; }
+    .bottom-links a:hover { color: #007bff; font-weight: bold; }
+  </style>
+</head>
+<body>
+<div class="findPw-container">
+  <div class="logo" onclick="location.href='/'">ToT</div>
+
+  <form action="/find_pw" method="post">
+    <div class="findPwForm">
+      <label for="idinput">이메일</label>
+      <input type="text" id="idinput" name="idinput" placeholder="아이디를 입력하세요." required>
+    </div>
+    <div class="findPwForm">
+      <label for="nameinput">이름</label>
+      <input type="text" id="nameinput" name="nameinput" placeholder="이름을 입력하세요." required>
+    </div>
+    <div class="findPwForm">
+      <label for="dateinput">생년월일</label>
+      <input type="date" id="dateinput" name="dateinput" required>
+    </div>
+    <div>
+      <button type="submit" class="findPwButton" onclick="alert('비밀번호 찾기 기능은 준비 중입니다!')">비밀번호 찾기</button>
+    </div>
+  </form>
+
+  <div class="bottom-links">
+    <a href="/login">로그인 화면으로 돌아가기</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>여행지 날씨 - Trip:Us</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* --- Trip:Us 오리지널 디자인 유지 --- */
+        body, h1, h2, p, ul, li, header, section, main, nav, input, button {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        body { background-color: #f4f7f6; color: #333; }
+
+        /* 헤더 스타일 */
+        header {
+            background-color: #ffffff; padding: 15px 30px; border-bottom: 1px solid #e0e0e0;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        header .logo { font-size: 24px; font-weight: bold; color: #007bff; text-decoration: none; }
+        header nav ul { list-style: none; display: flex; gap: 20px; }
+        header nav a { text-decoration: none; color: #555; font-weight: 500; }
+
+        /* [수정] 헤더 우측 로그인/마이페이지 관련 스타일 추가 */
+        header .auth { display: flex; align-items: center; gap: 15px; }
+        header .auth a {
+            text-decoration: none; color: #555; font-weight: 600;
+            font-size: 14px; transition: all 0.3s;
+        }
+        header .auth a:hover { color: #007bff; }
+
+        /* 버튼 스타일 추가 */
+        .btn-login {
+            padding: 8px 15px; background-color: #007bff; color: white !important;
+            border-radius: 5px; border: none; cursor: pointer;
+        }
+        .btn-login:hover { background-color: #0056b3; }
+
+        .btn-logout {
+            padding: 8px 15px; background-color: #6c757d; color: white !important;
+            border-radius: 5px; border: none; cursor: pointer;
+        }
+        .btn-logout:hover { background-color: #5a6268; }
+
+        .user-welcome { color: #007bff; font-weight: bold; }
+
+        /* 메인 컨텐츠 스타일 */
+        main { padding: 40px 30px; max-width: 800px; margin: 0 auto; }
+
+        .weather-search {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .weather-search h1 { font-size: 28px; margin-bottom: 10px; color: #333; }
+        .weather-search p { margin-bottom: 30px; color: #666; }
+
+        .search-box { display: flex; justify-content: center; gap: 10px; }
+        .search-box input {
+            width: 300px; padding: 12px 15px; border: 1px solid #e0e0e0;
+            border-radius: 5px; font-size: 16px;
+        }
+        .search-box button {
+            padding: 12px 25px; background-color: #007bff; color: white;
+            border: none; border-radius: 5px; font-size: 16px;
+            font-weight: 600; cursor: pointer; transition: background-color 0.3s;
+        }
+        .search-box button:hover { background-color: #0056b3; }
+
+        /* 결과 카드 스타일 */
+        .weather-result-card {
+            display: none; /* 기본적으로 숨김 */
+            background-color: #ffffff; border: 1px solid #e0e0e0;
+            border-radius: 10px; padding: 40px; text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            max-width: 500px; margin: 0 auto;
+        }
+        .weather-result-card h2 { font-size: 32px; font-weight: 700; color: #333; margin-bottom: 5px; }
+        .weather-result-card .time { font-size: 16px; color: #888; margin-bottom: 30px; }
+
+        .weather-info {
+            display: flex; justify-content: center; align-items: center; gap: 20px;
+            margin-top: 20px;
+        }
+        .weather-info .temp { font-size: 64px; font-weight: bold; color: #007bff; }
+        .weather-info .desc { font-size: 24px; color: #555; font-weight: 500;}
+
+        #error-message { color: #d9534f; font-weight: bold; margin-top: 15px; display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="/" class="logo">ToT</a>
+    <nav>
+        <ul>
+            <li><a href="/">홈</a></li>
+            <li><a href="/plans">일정 만들기</a></li>
+            <li><a href="/Trip">지역별 여행지</a></li>
+            <li><a href="/weather">여행지 날씨</a></li>
+            <li><a href="/map">여행 지도</a></li>
+            <li><a href="#" id="ai-chat-btn">AI 챗봇</a></li>
+            <li><a href="/board/list">커뮤니티</a></li>
+        </ul>
+    </nav>
+
+    <div class="auth">
+        <th:block th:if="${session.loginUser == null}">
+            <a href="/login" class="btn-login">로그인</a>
+            <a href="/register">회원가입</a>
+        </th:block>
+
+        <th:block th:unless="${session.loginUser == null}">
+            <span class="user-welcome">✈️ <span th:text="${session.loginUser.nickname}"></span>님</span>
+            <a href="/mypage">마이페이지</a>
+            <a href="/logout" class="btn-logout">로그아웃</a>
+        </th:block>
+    </div>
+</header>
+
+<main>
+    <section class="weather-search">
+        <h1>여행지 날씨 검색</h1>
+        <p>도시 이름을 입력하세요 (예: 서울, 부산, 제주)</p>
+        <div class="search-box">
+            <input type="text" id="city-input" placeholder="도시 이름 입력">
+            <button id="search-btn">검색</button>
+        </div>
+        <p id="error-message"></p>
+    </section>
+
+    <section class="weather-result-card" id="weather-card">
+        <h2 id="city-name"></h2>
+        <p class="time" id="base-time"></p>
+
+        <div class="weather-info">
+            <div id="temp" class="temp"></div>
+            <div id="sky" class="desc"></div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const searchBtn = document.getElementById('search-btn');
+    const cityInput = document.getElementById('city-input');
+    const errorMessage = document.getElementById('error-message');
+    const weatherCard = document.getElementById('weather-card');
+
+    const resCityName = document.getElementById('city-name');
+    const resBaseTime = document.getElementById('base-time');
+    const resTemp = document.getElementById('temp');
+    const resSky = document.getElementById('sky');
+
+    // 1. 도시별 좌표 데이터 (기상청 격자 좌표)
+    const cityCoords = {
+        "서울": { nx: 60, ny: 127 },
+        "부산": { nx: 98, ny: 76 },
+        "대구": { nx: 89, ny: 90 },
+        "인천": { nx: 55, ny: 124 },
+        "광주": { nx: 58, ny: 74 },
+        "대전": { nx: 67, ny: 100 },
+        "울산": { nx: 102, ny: 84 },
+        "세종": { nx: 66, ny: 103 },
+        "경기": { nx: 60, ny: 120 },
+        "강원": { nx: 73, ny: 134 },
+        "강릉": { nx: 92, ny: 131 },
+        "청주": { nx: 69, ny: 107 },
+        "전주": { nx: 63, ny: 89 },
+        "군산": { nx: 59, ny: 110 },
+        "목포": { nx: 50, ny: 67 },
+        "여수": { nx: 73, ny: 66 },
+        "포항": { nx: 102, ny: 94 },
+        "제주": { nx: 52, ny: 38 }
+    };
+
+    // 2. 이벤트 리스너 (클릭 및 엔터키)
+    searchBtn.addEventListener('click', fetchWeather);
+    cityInput.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') fetchWeather();
+    });
+
+    function fetchWeather() {
+        const city = cityInput.value.trim();
+
+        // 초기화
+        errorMessage.style.display = 'none';
+        weatherCard.style.display = 'none';
+
+        if (!city) {
+            showError('도시 이름을 입력해주세요.');
+            return;
+        }
+
+        const coords = cityCoords[city];
+        if (!coords) {
+            showError('지원하지 않는 도시이거나 오타가 있습니다. (예: 서울, 부산)');
+            return;
+        }
+
+        // 3. 날짜 및 시간 계산 (기상청 API는 매시 30분 업데이트)
+        const now = new Date();
+        if (now.getMinutes() < 30) {
+            now.setHours(now.getHours() - 1);
+        }
+
+        const year = now.getFullYear();
+        const month = (now.getMonth() + 1).toString().padStart(2, '0');
+        const day = now.getDate().toString().padStart(2, '0');
+        const base_date = `${year}${month}${day}`;
+        const base_time = now.getHours().toString().padStart(2, '0') + '00';
+
+        // 4. 백엔드 API 호출 (우리가 만든 MainController)
+        const apiUrl = `/api/weather?base_date=${base_date}&base_time=${base_time}&nx=${coords.nx}&ny=${coords.ny}`;
+
+        console.log(`요청: ${city} -> ${apiUrl}`);
+
+        fetch(apiUrl)
+            .then(response => {
+                if (!response.ok) throw new Error('서버 연결 실패');
+                return response.json();
+            })
+            .then(data => {
+                console.log("응답 데이터:", data);
+
+                // 데이터 구조 확인
+                if (!data.response || !data.response.body || !data.response.body.items) {
+                    throw new Error('기상청 데이터가 없습니다.');
+                }
+
+                const items = data.response.body.items.item;
+
+                // T1H: 기온, PTY: 강수형태, SKY: 하늘상태
+                const tempItem = items.find(i => i.category === 'T1H');
+                const ptyItem = items.find(i => i.category === 'PTY');
+                const skyItem = items.find(i => i.category === 'SKY');
+
+                if (!tempItem || !ptyItem) {
+                    throw new Error('필수 날씨 정보 누락');
+                }
+
+                displayWeather(city, base_time, tempItem.obsrValue, ptyItem.obsrValue, skyItem ? skyItem.obsrValue : '1');
+            })
+            .catch(err => {
+                console.error(err);
+                showError('날씨 정보를 가져오는데 실패했습니다. 잠시 후 다시 시도해주세요.');
+            });
+    }
+
+    function displayWeather(city, time, temp, ptyCode, skyCode) {
+        let conditionText = "맑음";
+
+        // 5. 날씨 상태 판별 로직 (PTY 우선)
+        if (ptyCode !== '0') {
+            switch (ptyCode) {
+                case '1': conditionText = '비 🌧️'; break;
+                case '2': conditionText = '비/눈 🌧️❄️'; break;
+                case '3': conditionText = '눈 ❄️'; break;
+                case '5': conditionText = '빗방울 💧'; break;
+                case '6': conditionText = '빗방울/눈날림 💧❄️'; break;
+                case '7': conditionText = '눈날림 🌬️'; break;
+            }
+        } else {
+            // 비 안 오면 구름 상태 확인
+            switch (skyCode) {
+                case '1': conditionText = '맑음 ☀️'; break;
+                case '3': conditionText = '구름 많음 ☁️'; break;
+                case '4': conditionText = '흐림 🌥️'; break;
+            }
+        }
+
+        resCityName.textContent = city;
+        resBaseTime.textContent = `${time.substring(0, 2)}시 기준 (실시간)`;
+        resTemp.textContent = `${temp}°C`;
+        resSky.textContent = conditionText;
+
+        weatherCard.style.display = 'block';
+    }
+
+    function showError(msg) {
+        errorMessage.textContent = msg;
+        errorMessage.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>

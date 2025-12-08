@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 - ToT</title>
+    <style>
+        /* (스타일 코드 생략) */
+        /* 기본 스타일 초기화 */
+        body, h1, p, input, button {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        body {
+            background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* 로그인 폼 컨테이너 */
+        .login-container {
+            width: 400px;
+            background-color: #ffffff;
+            padding: 40px 30px;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        /* 로고 */
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: #007bff; /* 'TripUs'의 파란색 로고 */
+            margin-bottom: 30px;
+            cursor: pointer; /* 클릭 가능하게 */
+        }
+
+        /* 폼 그룹 */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        /* 로그인 버튼 */
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .login-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* 추가 옵션 (회원가입, 비밀번호 찾기) */
+        .options {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .options a {
+            text-decoration: none;
+            color: #555;
+        }
+
+        .options a:hover {
+            text-decoration: underline;
+        }
+        .divider {
+            margin: 25px 0;
+            text-align: center;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        /* === 카카오 버튼 스타일 === */
+        .kakao-login-button-custom {
+            display: flex; /* 아이콘과 텍스트 정렬 */
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 48px; /* 버튼 높이 */
+            padding: 0;
+            background-color: #FEE500; /* 카카오 노란색 */
+            color: #191919; /* 카카오 검은색 */
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none; /* 링크 밑줄 제거 */
+            margin-top: 15px;
+            transition: background-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .kakao-login-button-custom:hover {
+            background-color: #e5cc00;
+        }
+
+        /* 카카오 로고 아이콘 (SVG 인라인) */
+        .kakao-login-button-custom::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            /* 카카오 심볼 SVG 데이터 */
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23191919" d="M12 4c-4.418 0-8 2.985-8 6.667 0 2.22 1.343 4.168 3.404 5.295-.14.48-.28.995-.42 1.545-.14.55-.28 1.105-.42 1.66-.14.55-.28 1.095-.42 1.635-.133.52-.258.985-.367 1.39a.747.747 0 0 0 .68.96c.64-.01 1.28-.15 1.91-.41.63-.26 1.25-.63 1.85-1.1.3-.235.59-.49.87-.76.73.32 1.51.5 2.33.5 4.418 0 8-2.985 8-6.667S16.418 4 12 4z"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+            margin-right: 8px; /* 아이콘과 텍스트 간격 */
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="logo">
+        <span onclick="window.location.href='/'">ToT</span>
+    </div>
+
+    <form action="/login" method="POST">
+        <div class="form-group">
+            <label for="email">이메일</label>
+            <input type="text" id="email" name="email" placeholder="이메일을 입력하세요" required>
+        </div>
+        <div class="form-group">
+            <label for="password">비밀번호</label>
+            <input type="password" id="password" name="password" placeholder="비밀번호을 입력하세요" required>
+        </div>
+
+        <button type="submit" class="login-button">로그인</button>
+    </form>
+
+    <div class="divider">또는</div>
+
+    <div>
+        <a href="https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=[여기에 카카오 REST API 키를 입력]&redirect_uri=http://localhost:8080/auth/kakao/callback" class="kakao-login-button-custom">
+            카카오로 로그인
+        </a>
+    </div>
+
+    <div class="options">
+        <a href="/find_id">아이디 찾기</a>
+        <a href="/find_pw">비밀번호 찾기</a>
+        <a href="/register">회원가입</a>
+    </div>
+
+</div>
+
+</body>
+</html>
