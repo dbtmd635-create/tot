@@ -36,9 +36,9 @@ OpenAI API
 
 ### Database
 <img width="1072" height="625" alt="데이터베이스" src="https://github.com/user-attachments/assets/d36e5209-eeee-4bf5-9e8c-2604c7482ea6" />
+### DEMO
 
 1. 메인 페이지 및 탐색 (index.html)
-#### DEMO
 <img width="512" height="792" alt="메인페이지" src="https://github.com/user-attachments/assets/c3c4eedf-3383-4daa-b498-d63378cb5f3f" />
 
 
@@ -50,8 +50,9 @@ OpenAI API
 
 login.html
 <img width="1916" height="915" alt="로그인화면" src="https://github.com/user-attachments/assets/07848460-4ff8-486f-b662-cad886108862" />
+<img width="522" height="728" alt="회원가입" src="https://github.com/user-attachments/assets/8a0c7843-60ae-46c1-829a-8a2168f29492" />
 
-로그인화면
+로그인 및 회원가입은 Spring Security를 활용하여 안전하게 처리되며, 사용자 경험을 고려한 직관적인 UI를 제공합니다.
 
 
 <img width="485" height="558" alt="비밀번호 찾기" src="https://github.com/user-attachments/assets/f9d1b076-6a09-4695-9a00-51ad100250ef" />
