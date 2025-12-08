@@ -51,4 +51,5 @@ OpenAI API
 login.html
 <img width="1916" height="915" alt="로그인화면" src="https://github.com/user-attachments/assets/07848460-4ff8-486f-b662-cad886108862" />
 
+로그인화면
 
