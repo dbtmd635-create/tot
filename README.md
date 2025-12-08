@@ -7,4 +7,10 @@ ToT(트립 오브 투어)**는 AI 기술과 공공 데이터를 결합하여 사
 
 여행 준비 과정을 혁신하는 단계별 여행 계획 웹 서비스입니다.
 
+구분,주요 기술,상세 내용
+Backend,"Java , Spring Boot ","RESTful API 설계 및 AI 알고리즘 구현, 비즈니스 로직 처리."
+Frontend,"HTML5 , JavaScript ","Thymeleaf 기반 웹 개발, 반응형 웹 디자인 적용."
+Database,MySQL ,"관계형 DB 사용, Workbench 관리 도구 활용, 데이터 모델링 및 쿼리 최적화 ."
+IDE/DevOps,"IntelliJ IDEA , Ubuntu Server ",서버 환경 구축 및 보안 설정/DNS 설정 등 인프라 관리.
+
 
