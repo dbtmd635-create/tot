@@ -53,3 +53,6 @@ login.html
 
 로그인화면
 
+
+<img width="485" height="558" alt="비밀번호 찾기" src="https://github.com/user-attachments/assets/f9d1b076-6a09-4695-9a00-51ad100250ef" />
+ai 기능
