@@ -1,4 +1,4 @@
-# 🎓 전주대학교 웹응용 프로젝트: ToT (Trip of Tour)
+# 🎓  웹응용 프로젝트: ToT (Trip of Tour)
 
 <div align="center">
   <img width="200" alt="로고" src="https://github.com/user-attachments/assets/e1fb407b-2e5f-4c82-95a2-7e861f5c609b" />
